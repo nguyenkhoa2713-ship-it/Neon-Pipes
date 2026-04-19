@@ -1,0 +1,1198 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NEON PIPES - Ultimate</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;900&family=Orbitron:wght@700;900&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            /* Tông màu nền sâu hơn, huyền bí hơn */
+            --bg-grad: radial-gradient(circle at center, #1b1b2f 0%, #0a0a10 100%);
+            --pbg: rgba(25, 27, 40, 0.7); /* Kính mờ */
+            --pl: rgba(255, 255, 255, 0.1);
+            --tp: #ffffff;
+            --ts: #a0a5b5;
+            --td: #7a8095;
+            
+            /* Màu Neon rực rỡ */
+            --ae: #00f3ff; /* Dễ: Cyan */
+            --am: #b026ff; /* TB: Tím Neon */
+            --ah: #ff0055; /* Khó: Hồng Đỏ */
+            --aai: #ffb400; /* AI: Vàng Cam */
+            
+            --btn-bg: rgba(255, 255, 255, 0.05);
+            --btn-border: rgba(255, 255, 255, 0.15);
+        }
+
+        body {
+            margin: 0; padding: 0;
+            background: var(--bg-grad);
+            color: var(--tp);
+            font-family: 'Nunito', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            user-select: none;
+            overflow: hidden;
+        }
+
+        /* --- MÀN HÌNH CHÍNH & CHỌN ĐỘ KHÓ --- */
+        #home-screen, #difficulty-screen {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+            background: var(--bg-grad);
+        }
+
+        #difficulty-screen {
+            display: none; /* Ẩn đi khi mới vào */
+        }
+
+        /* Hiệu ứng nhịp thở Neon cho Tiêu đề */
+        .game-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 5rem;
+            color: #fff;
+            letter-spacing: 8px;
+            margin-bottom: 60px;
+            text-align: center;
+            text-shadow: 
+                0 0 5px #fff, 0 0 10px #fff, 
+                0 0 20px var(--ae), 0 0 40px var(--ae), 0 0 80px var(--ae);
+            animation: pulsate 1.5s infinite alternate;
+        }
+
+        .sub-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 3rem;
+            color: #fff;
+            letter-spacing: 5px;
+            margin-bottom: 40px;
+            text-align: center;
+            text-shadow: 0 0 10px #fff, 0 0 20px var(--aai);
+        }
+
+        @keyframes pulsate {
+            100% { text-shadow: 0 0 4px #fff, 0 0 11px #fff, 0 0 19px var(--ae), 0 0 40px var(--ae), 0 0 80px var(--ae), 0 0 100px var(--ae); }
+            0% { text-shadow: 0 0 2px #fff, 0 0 4px #fff, 0 0 6px var(--ae), 0 0 10px var(--ae), 0 0 45px var(--ae), 0 0 55px var(--ae); }
+        }
+
+        .menu-btn {
+            width: 300px;
+            padding: 16px;
+            margin: 12px;
+            font-family: 'Orbitron', sans-serif;  /* Font chữ tương lai */
+            font-size: 1.1rem;
+            letter-spacing: 2px;
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            color: var(--tp);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 40px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+        }
+
+        .menu-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: var(--ae);
+            color: var(--ae);
+            box-shadow: 0 0 20px rgba(0, 243, 255, 0.4);
+            transform: translateY(-3px);
+        }
+
+        .menu-btn:active { transform: translateY(1px); }
+
+        /* --- GIAO DIỆN TRÒ CHƠI CHÍNH --- */
+        #game-wrapper {
+            display: none; 
+            background: rgba(15, 15, 20, 0.6);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.8);
+            position: relative;
+        }
+
+        #canvas-container { padding: 15px; display: flex; align-items: center; }
+
+        canvas { 
+            cursor: pointer; 
+            border-radius: 12px; 
+            background-color: #12141c; 
+            box-shadow: inset 0 0 30px rgba(0,0,0,0.8);
+        }
+
+        #panel {
+            width: 240px;
+            background-color: var(--pbg);
+            border-left: 1px solid var(--pl);
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .divider { height: 1px; background: var(--pl); margin: 15px 0; }
+        .section-title { font-size: 12px; color: var(--td); font-weight: 900; margin-bottom: 8px; letter-spacing: 1px;}
+        
+        .btn-group-row { display: flex; gap: 8px; margin-bottom: 15px; }
+        .btn-group-col { display: flex; flex-direction: column; gap: 10px; }
+
+        .game-btn {
+            background: var(--btn-bg);
+            color: var(--ts);
+            border: 1px solid var(--btn-border);
+            border-radius: 10px;
+            padding: 10px;
+            font-family: 'Nunito', sans-serif;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+            flex: 1;
+            text-align: center;
+        }
+
+        .game-btn:hover { background: rgba(255,255,255,0.1); color: #fff; }
+
+        .info-box {
+            background: rgba(0,0,0,0.3);
+            border: 1px solid var(--btn-border);
+            border-radius: 10px;
+            text-align: center;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 22px;
+            padding: 12px 5px;
+            margin-top: 5px;
+            box-shadow: inset 0 2px 10px rgba(0,0,0,0.5);
+        }
+
+        .legend-item { font-size: 14px; margin-bottom: 6px; font-weight: 700; display: flex; align-items: center; gap: 8px;}
+        .legend-dot { width: 12px; height: 12px; border-radius: 50%; display: inline-block; box-shadow: 0 0 8px currentColor;}
+
+        #hint-msg { font-size: 14px; color: #ffd700; min-height: 42px; line-height: 1.4; margin-top: 5px; font-weight: 700;}
+
+        /* --- OVERLAY & DIALOG --- */
+        .overlay {
+            position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(10, 10, 15, 0.8); 
+            backdrop-filter: blur(5px);
+            display: flex; justify-content: center; align-items: center;
+            visibility: hidden; opacity: 0; transition: opacity 0.3s ease; 
+        }
+
+        #tutorial-overlay { z-index: 200; position: fixed; }
+        #game-overlay { z-index: 10; }
+
+        .dialog {
+            background: rgba(25, 27, 40, 0.85);
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 20px;
+            padding: 30px; 
+            width: 320px; 
+            text-align: center;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.5), inset 0 0 20px rgba(255,255,255,0.05);
+            transform: scale(0.9);
+            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .overlay.active .dialog { transform: scale(1); }
+
+        .dialog h2 { margin: 0 0 15px; font-family: 'Orbitron', sans-serif; font-size: 26px; }
+        .dialog p { margin: 0 0 15px; font-size: 15px; color: #cbd0e1; line-height: 1.6; text-align: justify;}
+        
+        #player-name {
+            width: 100%; padding: 12px; margin-bottom: 20px;
+            border-radius: 10px; border: 1px solid rgba(255,255,255,0.2);
+            background: rgba(0,0,0,0.3); color: #fff; font-size: 16px; text-align: center;
+            outline: none; font-family: inherit; box-sizing: border-box;
+            transition: 0.3s;
+        }
+        #player-name:focus { border-color: var(--aai); box-shadow: 0 0 10px rgba(255, 180, 0, 0.3); }
+
+        .leaderboard-table { width: 100%; border-collapse: collapse; margin-bottom: 20px; color: var(--tp); font-size: 15px; }
+        .leaderboard-table th { border-bottom: 1px solid var(--pl); padding-bottom: 8px; color: var(--td); font-size: 12px;}
+        .leaderboard-table td { padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,0.05); }
+
+        .dialog .menu-btn { width: 100%; margin: 10px 0 0 0; padding: 12px; font-size: 16px;}
+
+        @media (max-width: 768px) {
+            #game-wrapper {
+                flex-direction: column; /* Chuyển bảng điều khiển xuống dưới thay vì nằm bên phải */
+                width: 95vw;
+                height: auto;
+                max-height: 90vh;
+                overflow-y: auto;
+            }
+
+            #panel {
+                width: 100%; /* Bảng điều khiển chiếm hết chiều ngang */
+                border-left: none;
+                border-top: 1px solid var(--pl);
+                padding: 10px;
+            }
+
+            .game-title {
+                font-size: 2.5rem; /* Giảm cỡ chữ tiêu đề trên mobile */
+            }
+
+            .menu-btn {
+                width: 80%; /* Nút bấm co lại cho vừa màn hình */
+            }
+        }
+    </style>
+</head>
+<body>
+
+
+
+<div id="difficulty-screen">
+    <h1 class="sub-title">CHỌN ĐỘ KHÓ</h1>
+    <button class="menu-btn" onclick="selectDifficulty('easy')" style="border-color: var(--ae); color: var(--ae); box-shadow: 0 0 15px rgba(0,243,255,0.2);">DỄ (6x6)</button>
+    <button class="menu-btn" onclick="selectDifficulty('medium')" style="border-color: var(--am); color: var(--am); box-shadow: 0 0 15px rgba(176,38,255,0.2);">TRUNG BÌNH (8x8)</button>
+    <button class="menu-btn" onclick="selectDifficulty('hard')" style="border-color: var(--ah); color: var(--ah); box-shadow: 0 0 15px rgba(255,0,85,0.2);">KHÓ (10x10)</button>
+    <button class="menu-btn" onclick="selectDifficulty('random')" style="border-color: #00ffaa; color: #00ffaa; box-shadow: 0 0 15px rgba(0,255,170,0.2);">MAP NGẪU NHIÊN (8x8)</button>
+    <button class="menu-btn" onclick="backToHome()" style="margin-top: 40px; border-color: var(--td); color: var(--tp);">QUAY LẠI</button>
+</div>
+
+<div id="tutorial-overlay" class="overlay">
+    <div class="dialog">
+        <h2 style="color: var(--ae);">HƯỚNG DẪN</h2>
+        <p><b>🎯 Mục tiêu:</b> Xoay ống để nối thông mạch điện/nước từ trạm phát <b>(S)</b> đến đích <b>(E)</b>.</p>
+        <p><b>🖱️ Thao tác:</b> Click chuột trái vào 1 ống bất kỳ để xoay nó 90 độ.</p>
+        <p><b>🏆 Điểm số:</b> Bạn được cấp <b>1000 điểm</b> mỗi cấp độ. Mỗi lần xoay tay hoặc nhờ AI bị trừ <b>10 điểm</b>. Hết giờ điểm về 0.</p>
+        <p><b>🤖 Trợ giúp:</b> Dùng <i>AI 1 Bước</i> để gỡ rối, hoặc <i>AI Tự Giải</i> để xem máy biểu diễn thuật toán.</p>
+        <button class="menu-btn" style="background: var(--ae); color: #000; border: none; font-weight: 900;" onclick="hideTutorial()">ĐÃ HIỂU</button>
+    </div>
+</div>
+<div id="leaderboard-overlay" class="overlay" style="z-index: 200; position: fixed;">
+    <div class="dialog" style="width: 360px;">
+        <h2 style="color: var(--aai); text-shadow: 0 0 10px var(--aai);">BẢNG XẾP HẠNG</h2>
+        <div id="home-leaderboard-content" style="max-height: 350px; overflow-y: auto; text-align: left; margin-bottom: 20px; padding-right: 5px;">
+            </div>
+        <button class="menu-btn" style="background: var(--aai); color: #000; border: none; font-weight: 900;" onclick="hideHomeLeaderboard()">ĐÓNG</button>
+    </div>
+</div>
+<div id="home-screen">
+    <h1 class="game-title">NEON PIPES</h1>
+    <button class="menu-btn" onclick="openDifficultyScreen()" style="border-color: var(--ae); color: var(--ae);">BẮT ĐẦU TRÒ CHƠI</button>
+    <button class="menu-btn" onclick="showTutorial()">HƯỚNG DẪN CHƠI</button>
+    <button class="menu-btn" onclick="showHomeLeaderboard()" style="border-color: var(--aai); color: var(--aai); box-shadow: 0 0 10px rgba(255, 180, 0, 0.1);">BẢNG XẾP HẠNG</button>
+    <button class="menu-btn" onclick="exitGame()" style="border-color: var(--ah); color: var(--ah);">THOÁT</button>
+</div>
+<div id="leaderboard-overlay" class="overlay" style="z-index: 200; position: fixed;">
+    <div class="dialog" style="width: 360px;">
+        <h2 style="color: var(--aai); text-shadow: 0 0 10px var(--aai);">BẢNG XẾP HẠNG</h2>
+        <div id="home-leaderboard-content" style="max-height: 350px; overflow-y: auto; text-align: left; margin-bottom: 20px; padding-right: 5px;">
+            </div>
+        <button class="menu-btn" style="background: var(--aai); color: #000; border: none; font-weight: 900;" onclick="hideHomeLeaderboard()">ĐÓNG</button>
+    </div>
+</div>
+
+<div id="game-wrapper">
+    <div id="canvas-container">
+        <canvas id="gameCanvas"></canvas>
+        <div id="game-overlay" class="overlay">
+            <div class="dialog" id="dialog-box">
+                <h2 id="dialog-title">Tiêu đề</h2>
+                <p id="dialog-sub" style="text-align: center;">Nội dung</p>
+                
+                <input type="text" id="player-name" placeholder="Nhập tên của bạn..." style="display: none;" autocomplete="off">
+                <div id="leaderboard-container" style="display: none; text-align: left;"></div>
+
+                <button class="menu-btn" id="dialog-btn" onclick="handleDialogClick()">Nút</button>
+                <button class="menu-btn" id="home-btn" style="background: rgba(255,255,255,0.1); color: var(--ts); border: none; display: none;" onclick="returnToHome()">VỀ TRANG CHỦ</button>
+            </div>
+        </div>
+    </div>
+    
+    <div id="panel">
+        <div class="section-title">CHẾ ĐỘ: <span id="ui-mode-label" style="font-family: 'Orbitron', sans-serif; font-size: 16px; margin-left: 5px;">DỄ</span></div>
+
+        <div class="divider"></div>
+        <div class="section-title">MÀN CHƠI</div>
+        <div class="text-info" id="ui-stage" style="font-family: 'Orbitron', sans-serif;">1 / 10</div>
+        <div style="height: 6px; background: rgba(0,0,0,0.3); border-radius: 3px; margin-top: 8px; overflow: hidden; box-shadow: inset 0 1px 3px rgba(0,0,0,0.5);">
+            <div id="ui-progress" style="height: 100%; width: 10%; transition: width 0.4s ease-out; box-shadow: 0 0 10px currentColor;"></div>
+        </div>
+
+        <div class="divider"></div>
+        <div class="btn-group-row" style="margin-bottom: 0;">
+            <div style="flex: 1;">
+                <div class="section-title">ĐIỂM</div>
+                <div id="score-box" class="info-box" style="color: var(--aai);">1000</div>
+            </div>
+            <div style="flex: 1; margin-left: 8px;">
+                <div class="section-title">GIÂY</div>
+                <div id="timer-box" class="info-box">120</div>
+            </div>
+        </div>
+
+        <div class="divider"></div>
+        <div class="btn-group-col">
+            <button class="game-btn" onclick="game.loadStage()">Tải Lại Màn</button>
+            <div class="btn-group-row" style="margin-bottom: 0;">
+                <button class="game-btn" onclick="game.singleStepAI()" style="border-color: #c8a028; color: #ffd700;">AI 1 Bước</button>
+                <button class="game-btn" onclick="game.autoSolve()" style="border-color: var(--aai); color: var(--aai);">AI Auto</button>
+
+            </div>
+            <button class="game-btn" onclick="confirmQuit()" style="border-color: var(--ah); color: var(--ah); margin-top: 5px;">THOÁT GAME</button>
+        </div>
+        
+
+        <div class="divider"></div>
+        <div class="section-title">CHÚ THÍCH:</div>
+        <div class="legend-item" style="color: #00f3ff;"><span class="legend-dot" style="background: currentColor;"></span> Ống Thẳng</div>
+        <div class="legend-item" style="color: #3ca0ff;"><span class="legend-dot" style="background: currentColor;"></span> Ống Cong</div>
+        <div class="legend-item" style="color: #b026ff;"><span class="legend-dot" style="background: currentColor;"></span> Ống Ngã 3</div>
+        <div class="legend-item" style="color: #ffb400;"><span class="legend-dot" style="background: currentColor;"></span> Ống Ngã 4</div>
+
+        <div class="divider"></div>
+        <div id="hint-msg">Kết nối S đến E để qua màn.</div>
+        <div style="flex-grow: 1;"></div>
+        <div style="font-size: 11px; color: var(--td); text-align: center; opacity: 0.7;">Click: -10đ | Hết giờ: 0đ</div>
+        
+    </div>
+</div>
+
+<script>
+// ====================== TRÌNH ĐIỀU KHIỂN GIAO DIỆN NGOÀI GAME ======================
+
+// --- ĐIỀU KHIỂN CÁC MÀN HÌNH GIAO DIỆN (UI CONTROLLER) ---
+
+// Chuyển từ màn hình Home sang màn hình chọn cấp độ
+function openDifficultyScreen() {
+    document.getElementById('home-screen').style.display = 'none';
+    document.getElementById('difficulty-screen').style.display = 'flex';
+}
+
+// Quay lại màn hình chính từ màn hình chọn cấp độ
+function backToHome() {
+    document.getElementById('difficulty-screen').style.display = 'none';
+    document.getElementById('home-screen').style.display = 'flex';
+}
+
+// Khi người chơi chọn cấp độ: ẩn menu, hiển thị khung game, bắt đầu game
+function selectDifficulty(level) {
+    document.getElementById('difficulty-screen').style.display = 'none';
+    document.getElementById('game-wrapper').style.display = 'flex';
+    game.isPlaying = true;
+    game.setLevel(level); 
+}
+
+// Mở bảng hướng dẫn bằng cách làm nổi lớp phủ (overlay)
+function showTutorial() {
+    let ov = document.getElementById('tutorial-overlay');
+    ov.style.visibility = 'visible'; ov.classList.add('active'); ov.style.opacity = '1';
+}
+
+// Lấy danh sách điểm từ bộ nhớ trình duyệt và hiển thị vào bảng xếp hạng
+function showHomeLeaderboard() {
+    let scores = JSON.parse(localStorage.getItem('pipeGameScores')) || [];
+    let html = '';
+
+    const levels = [
+        { id: 'easy', name: 'DỄ (6x6)', color: 'var(--ae)' },
+        { id: 'medium', name: 'TRUNG BÌNH (8x8)', color: 'var(--am)' },
+        { id: 'hard', name: 'KHÓ (10x10)', color: 'var(--ah)' }
+    ];
+
+    // Tạo bảng xếp hạng top 3 cho từng cấp độ
+    levels.forEach(lv => {
+        // Lấy top 3 của mỗi chế độ
+        let filtered = scores.filter(s => s.level === lv.id).slice(0, 3); 
+        
+        html += `<h3 style="color: ${lv.color}; margin: 15px 0 5px; font-size: 15px; font-family: 'Orbitron', sans-serif;">[ ${lv.name} ]</h3>`;
+        
+        if (filtered.length === 0) {
+            html += '<p style="font-size: 13px; color: var(--td); margin-bottom: 10px;">Chưa có dữ liệu hacker...</p>';
+        } else {
+            html += '<table class="leaderboard-table" style="margin-bottom: 10px;">';
+            filtered.forEach((s, idx) => {
+                let prefix = (idx === 0) ? '👑 ' : `${idx+1}. `;
+                html += `<tr>
+                            <td style="padding: 4px 0;">${prefix}${s.name}</td>
+                            <td style="text-align:right; color:${lv.color}; font-weight:900; padding: 4px 0;">${s.score}</td>
+                         </tr>`;
+            });
+            html += '</table>';
+        }
+    });
+
+    document.getElementById('home-leaderboard-content').innerHTML = html;
+    let ov = document.getElementById('leaderboard-overlay');
+    ov.style.visibility = 'visible'; ov.classList.add('active'); ov.style.opacity = '1';
+}
+
+// Đóng bảng xếp hạng
+function hideHomeLeaderboard() {
+    let ov = document.getElementById('leaderboard-overlay');
+    ov.classList.remove('active'); ov.style.opacity = '0';
+    setTimeout(() => { ov.style.visibility = 'hidden'; }, 300);
+}
+
+// Đóng bảng hướng dẫn
+function hideTutorial() {
+    let ov = document.getElementById('tutorial-overlay');
+    ov.classList.remove('active'); ov.style.opacity = '0';
+    setTimeout(() => { ov.style.visibility = 'hidden'; }, 300);
+}
+
+// Xử lý khi nhấn nút thoát game
+function confirmQuit() {
+    // Dừng AI nếu đang chạy tự động
+    if (game.aiInterval) {
+        clearInterval(game.aiInterval);
+        game.isAutoSolving = false;
+    }
+    
+    // Hiện thông báo xác nhận (tùy chọn, nếu muốn thoát luôn thì bỏ qua if)
+    if (confirm("Bạn có chắc muốn thoát và mất điểm số hiện tại không?")) {
+        returnToHome();
+    }
+}
+
+// Thoát hoàn toàn
+function exitGame() {
+    // Lệnh đóng tab
+    window.close();
+    
+    // Nếu trình duyệt chặn window.close(), hiện thông báo hướng dẫn người dùng tự đóng
+    document.body.innerHTML = `
+        <div style="text-align: center; color: white; display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100vh;">
+            <h1 class="game-title" style="color: var(--ah); text-shadow: 0 0 20px var(--ah); margin-bottom: 20px; animation: none;">HÃY ĐÓNG TAB NÀY</h1>
+            <p style="font-size: 20px; color: var(--ts); font-family: 'Nunito', sans-serif;">Trình duyệt chặn việc tự động đóng tab. Vui lòng nhấn dấu X trên trình duyệt để thoát hoàn toàn.</p>
+            <button class="menu-btn" style="margin-top: 30px; border-color: var(--ae); color: var(--ae);" onclick="location.reload()">QUAY LẠI TRÒ CHƠI</button>
+        </div>
+    `;
+}
+
+// Dọn dẹp canvas và quay về màn hình chính
+function returnToHome() {
+    hideDialog();
+    game.isPlaying = false; // Ngừng tính giờ
+    if (game.aiInterval) clearInterval(game.aiInterval); // Dừng AI
+    
+    document.getElementById('game-wrapper').style.display = 'none';
+    document.getElementById('home-screen').style.display = 'flex';
+    
+    // Reset lại màn hình chơi cho lần vào sau
+    game.ctx.clearRect(0, 0, game.canvas.width, game.canvas.height);
+}
+
+// ====================== CẤU TRÚC GAME ======================
+
+// --- CẤU HÌNH DỮ LIỆU GAME (CORE DATA) ---
+
+// Quy định mã số cho từng loại ống
+const STRAIGHT=0, CURVE=1, TEE=2, CROSS=3, START=4, END=5;
+
+// Các vector di chuyển 4 hướng trên lưới (x,y)
+const DX = [-1, 0, 1, 0], DY = [0, 1, 0, -1];
+const COLORS = { BG: '#12141c', CB: '#1e212b', CBo: '#2d3243', CHint: '#c8a028', PTS: '#00f3ff', PTE: '#ff0055' };
+const OFF_C = { [STRAIGHT]: '#344054', [CURVE]: '#344054', [TEE]: '#344054', [CROSS]: '#344054' };
+const ON_C = { [STRAIGHT]: '#00f3ff', [CURVE]: '#3ca0ff', [TEE]: '#b026ff', [CROSS]: '#ffb400' }; 
+
+// Các hàm viết tắt để khởi tạo dữ liệu bản đồ
+const S = a => ({t: STRAIGHT, a}); const C = a => ({t: CURVE, a});
+const T = a => ({t: TEE, a}); const X = {t: CROSS, a: 0};
+const ST = {t: START, a: 0}; const EN = {t: END, a: 0}; const E_ = null;
+
+// Bản đồ cấp độ Dễ, Trung bình, Khó (Ma trận 2D)
+const EASY_MAPS = [
+  [[C(0),S(90),C(270),E_,E_,E_],[S(0),E_,S(0),E_,E_,E_],[S(0),E_,S(0),E_,E_,E_],[C(90),S(90),T(180),S(90),S(90),C(180)],[E_,E_,S(0),E_,E_,S(0)],[E_,E_,C(90),S(90),S(90),C(270)]],
+  [[C(0),S(90),S(90),S(90),C(180),E_],[S(0),E_,E_,E_,S(0),E_],[S(0),E_,E_,E_,S(0),E_],[T(0),S(90),C(180),E_,S(0),E_],[S(0),E_,S(0),E_,C(90),C(90)],[C(90),S(90),C(270),E_,E_,C(180)]],
+  [[C(0),S(90),C(180),E_,E_,E_],[S(0),E_,S(0),E_,E_,E_],[C(90),C(180),T(270),S(90),C(180),E_],[E_,S(0),S(0),E_,S(0),E_],[E_,S(0),C(90),S(90),C(270),C(90)],[E_,C(90),E_,E_,E_,C(180)]],
+  [[C(0),S(90),S(90),S(90),S(90),C(180)],[S(0),E_,E_,E_,E_,S(0)],[S(0),E_,E_,E_,E_,S(0)],[S(0),E_,E_,E_,E_,S(0)],[S(0),E_,E_,E_,E_,S(0)],[C(90),S(90),S(90),S(90),S(90),C(270)]],
+  [[C(0),S(90),C(180),E_,E_,E_],[S(0),E_,S(0),E_,E_,E_],[C(90),C(180),C(270),S(90),C(180),E_],[E_,S(0),E_,E_,S(0),E_],[E_,C(90),S(90),C(270),C(90),C(90)],[E_,E_,E_,S(0),E_,C(180)]],
+  [[C(0),S(90),T(0),S(90),S(90),C(180)],[S(0),E_,S(0),E_,E_,S(0)],[T(90),S(90),X,S(90),C(180),C(270)],[S(0),E_,S(0),E_,S(0),E_],[S(0),E_,S(0),E_,S(0),E_],[C(90),S(90),C(270),E_,C(90),C(180)]],
+  [[C(0),C(180),E_,C(0),C(180),E_],[S(0),S(0),E_,S(0),S(0),E_],[C(90),T(0),S(90),T(180),C(270),E_],[E_,S(0),E_,S(0),E_,E_],[E_,T(90),S(90),T(90),S(90),C(180)],[E_,C(90),E_,C(90),E_,C(180)]],
+  [[C(0),S(90),S(90),C(180),E_,E_],[S(0),E_,E_,S(0),E_,E_],[T(90),S(90),C(180),C(270),E_,E_],[S(0),E_,S(0),E_,E_,E_],[C(90),C(180),T(270),S(90),S(90),C(180)],[E_,S(0),C(90),E_,E_,C(180)]],
+  [[C(0), S(90),S(90),S(90),S(90),C(180)],[S(0), C(0), S(90),S(90),C(180),S(0)],[S(0), S(0), E_,   E_,   S(0), S(0)],[S(0), S(0), E_,   E_,   S(0), S(0)],[S(0), C(90),S(90),S(90),C(270),S(0)],[C(90),S(90),S(90),S(90),S(90),C(270)]],
+  [[C(0), S(90),T(0), S(90),T(0), C(180)],[S(0), E_,   S(0), E_,   S(0), S(0)],[T(90),S(90),X,    S(90),X,    T(270)],[S(0), E_,   S(0), E_,   S(0), S(0)],[T(90),S(90),X,    S(90),X,    T(270)],[C(90),S(90),T(180),S(90),T(180),C(270)]]
+];
+
+const MEDIUM_MAPS = [
+  [[C(0),S(90),S(90),C(180),E_,E_,E_,E_],[S(0),E_,E_,S(0),E_,E_,E_,E_],[T(90),S(90),C(180),C(270),E_,E_,E_,E_],[S(0),E_,S(0),E_,E_,E_,E_,E_],[S(0),E_,T(90),S(90),S(90),C(180),E_,E_],[S(0),E_,S(0),E_,E_,S(0),E_,E_],[C(90),C(180),C(270),E_,E_,T(90),S(90),C(180)],[E_,S(0),E_,E_,E_,C(90),E_,C(180)]],
+  [[C(0), S(90),T(0), S(90),S(90),S(90),S(90),C(270)],[S(0), E_,   S(0), E_,   E_,   E_,   E_,   S(0)  ],[T(90),S(90),X,    S(90),C(180),E_,  E_,   S(0)  ],[S(0), E_,   S(0), E_,   S(0), E_,   E_,   S(0)  ],[S(0), E_,   T(90),S(90),X,    S(90),C(180),C(0) ],[S(0), E_,   S(0), E_,   S(0), E_,   S(0), E_    ],[C(90),C(180),C(270),E_, C(90),S(90),C(90), C(270)],[E_,   S(0), E_,   E_,   E_,   E_,   E_,   C(180)]],
+  [[C(0),S(90),S(90),S(90),T(0),S(90),S(90),C(180)],[S(0),E_,E_,E_,S(0),E_,E_,S(0)],[T(90),S(90),C(180),E_,X,E_,C(0),T(270)],[S(0),E_,S(0),E_,S(0),E_,S(0),S(0)],[S(0),E_,T(90),S(90),T(180),S(90),C(270),S(0)],[S(0),E_,S(0),E_,S(0),E_,E_,S(0)],[C(90),S(90),C(270),E_,C(90),S(90),S(90),T(270)],[E_,E_,E_,E_,E_,E_,E_,C(180)]],
+  [[C(0),S(90),S(90),S(90),S(90),S(90),S(90),C(180)],[S(0),E_,E_,E_,E_,E_,E_,S(0)],[T(90),S(90),S(90),C(180),E_,E_,E_,S(0)],[S(0),E_,E_,S(0),E_,E_,E_,S(0)],[S(0),E_,E_,C(90),S(90),S(90),C(180),S(0)],[S(0),E_,E_,E_,E_,E_,S(0),S(0)],[C(90),S(90),S(90),S(90),S(90),C(180),C(270),S(0)],[E_,E_,E_,E_,E_,S(0),E_,C(180)]],
+  [[C(0),S(90),C(180),E_,E_,C(0),S(90),C(180)],[S(0),E_,S(0),E_,E_,S(0),E_,S(0)],[T(90),C(180),T(270),S(90),C(180),T(270),C(0),T(270)],[S(0),S(0),E_,E_,S(0),E_,S(0),S(0)],[S(0),T(90),S(90),C(180),T(270),S(90),T(180),S(0)],[S(0),S(0),E_,S(0),E_,E_,S(0),S(0)],[C(90),C(270),E_,C(90),S(90),S(90),C(270),S(0)],[E_,E_,E_,E_,E_,E_,E_,C(180)]],
+  [[C(0),S(90),T(0),S(90),S(90),T(0),S(90),C(180)],[S(0),E_,S(0),E_,E_,S(0),E_,S(0)],[S(0),E_,X,S(90),C(180),X,E_,S(0)],[S(0),E_,S(0),E_,S(0),S(0),E_,S(0)],[T(90),S(90),T(180),E_,T(90),T(180),S(90),T(270)],[S(0),E_,S(0),E_,S(0),S(0),E_,S(0)],[S(0),E_,C(90),S(90),C(270),S(0),E_,S(0)],[C(90),S(90),E_,E_,E_,C(90),S(90),C(180)]],
+  [[C(0),S(90),S(90),T(0),S(90),S(90),S(90),C(180)],[S(0),E_,E_,S(0),E_,E_,E_,S(0)],[C(90),S(90),C(180),X,C(0),S(90),C(180),S(0)],[E_,E_,S(0),S(0),S(0),E_,S(0),S(0)],[E_,E_,T(90),T(180),T(90),S(90),T(180),S(0)],[E_,E_,S(0),S(0),S(0),E_,S(0),S(0)],[E_,C(0),C(270),C(90),C(270),C(0),C(270),S(0)],[E_,S(0),E_,E_,E_,S(0),E_,C(180)]],
+  [[C(0), T(0), S(90),C(180),E_,  C(0), S(90),C(180)],[S(0), S(0), E_,   S(0),  E_,  S(0), E_,   S(0)],[S(0), T(90),S(90),T(180),E_,  S(0), E_,   S(0)],[S(0), E_,   E_,   S(0),  E_,  S(0), E_,   S(0)],[S(0), C(0), S(90),X,     S(90),T(180),E_, S(0)],[S(0), S(0), E_,   S(0),  E_,  S(0), E_,   S(0)],[S(0), C(90),S(90),C(270),E_,  C(90),S(90),C(270)],[C(90),S(90),S(90),S(90), S(90),S(90),S(90),C(180)]],
+  [[C(0), S(90),S(90),S(90), T(0), S(90),S(90),C(180)],[S(0), C(0), S(90),C(180),S(0), C(0), S(90),S(0)],[S(0), S(0), E_,   S(0),  S(0), S(0), E_,   S(0)],[S(0), S(0), E_,   S(0),  S(0), S(0), E_,   S(0)],[S(0), S(0), E_,   S(0),  S(0), S(0), E_,   S(0)],[S(0), C(90),S(90),C(270),S(0), C(90),S(90),S(0)],[S(0), E_,   E_,   E_,    S(0), E_,   E_,   S(0)],[C(90),S(90),S(90),S(90), C(270),E_,  E_,   C(180)]]
+];
+
+const HARD_MAPS = [
+  [[C(0), S(90), T(0), S(90), C(180), C(0), S(90), T(0), S(90), C(180)],[S(0), X,    S(0), X,    S(0),   S(0), X,    S(0), X,    S(0)],[T(90),S(90), ST,  S(90),T(270), T(90),S(90), X,   S(90),T(270)],[S(0), X,    S(0), X,    S(0),   S(0), X,    S(0), X,    S(0)],[C(90),S(90), T(180),S(90),C(270), C(90),S(90), T(180),S(90),C(270)],[C(0), S(90), T(0), S(90), C(180), C(0), S(90), T(0), S(90), C(180)],[S(0), X,    S(0), X,    S(0),   S(0), X,    S(0), X,    S(0)],[T(90),S(90), X,   S(90),T(270), T(90),S(90), EN,  S(90),T(270)],[S(0), X,    S(0), X,    S(0),   S(0), X,    S(0), X,    S(0)],[C(90),S(90), T(180),S(90),C(270), C(90),S(90), T(180),S(90),C(270)]],
+  [[C(0), S(90), T(0), S(90), T(0), S(90), T(0), S(90), T(0), C(180)],[S(0), C(0), S(90), S(90), C(180), C(0), S(90), S(90), C(180), S(0)],[T(90),S(90), ST,  S(90), T(270), T(90),S(90), X,   S(90), T(270)],[S(0), S(0), S(0), E_,    E_,    E_,    E_,    S(0), S(0), S(0)],[T(90),C(180),T(90),E_,    E_,    E_,    E_,    T(270),C(270),T(270)],[S(0), S(0), S(0), E_,    E_,    E_,    E_,    S(0), S(0), S(0)],[T(90),S(90), X,   S(90), T(270), T(90),S(90), EN,  S(90), T(270)],[S(0), C(90), S(90), S(90), C(270), C(90), S(90), S(90), C(270), S(0)],[T(90), S(90), X,   S(90), T(180), T(0), S(90), X,   S(90), T(270)],[C(90), S(90), T(180), S(90), C(270), C(90), S(90), T(180), S(90), C(270)]],
+  [[C(0), S(90), S(90), S(90), S(90), S(90), S(90), S(90), S(90), C(180)],[S(0), C(0), S(90), S(90), S(90), S(90), S(90), S(90), C(180), S(0)],[S(0), S(0), ST,    S(90), S(90), S(90), S(90), C(180), S(0), S(0)],[S(0), S(0), C(90), C(180), S(90), S(90), C(180), S(0), S(0), S(0)],[S(0), S(0), S(90), S(0),  C(180), C(180), S(0), S(0), S(0), S(0)],[S(0), S(0), S(0),  S(0),  C(90),  C(90),  S(0), S(0), S(0), S(0)],[S(0), S(0), C(0),  C(270), S(90), S(90), C(270), S(0), S(0), S(0)],[S(0), S(0), EN,    S(90), S(90), S(90), S(90), C(270), S(0), S(0)],[S(0), C(90), S(90), S(90), S(90), S(90), S(90), S(90), C(270), S(0)],[C(90), S(90), S(90), S(90), S(90), S(90), S(90), S(90), S(90), C(270)]],
+  [[C(0), T(0), S(90),C(180),C(0), T(0), S(90),C(180),C(0), C(180)],[S(0), ST,   T(90),X,     T(270),S(0),C(0), T(270),S(0), S(0)  ],[T(90),T(180),S(0),C(90), T(180),S(0),S(0), C(0),  X,    S(0)  ],[S(0), S(0),  C(0),S(90), C(180),S(0),S(0), S(0),  S(0), S(0)  ],[S(0), C(90), X,   T(180),S(0),  S(0),C(90),C(270),S(0), S(0)  ],[T(90),S(90), C(270),S(0),C(90), C(270),C(0),S(90),X,    S(0)  ],[S(0), C(0),  S(90), C(270),C(0),S(90), T(180),C(0),T(180),S(0)  ],[S(0), S(0),  C(0),  T(0),  T(270),C(0),T(270),S(0),C(0),C(180)],[S(0), T(90), C(270),C(90), S(90), C(270),C(90),EN, S(0),S(0)  ],[C(90),S(90), S(90), S(90), S(90), S(90), S(90),C(270),C(90),C(270)]],
+  [[C(0), S(90), T(0), S(90), C(180), C(0), S(90), T(0), S(90), C(180)],[S(0), C(0), S(90), C(180), S(0), S(0), C(0), S(90), C(180), S(0)],[T(90),S(90), ST,  S(90), T(270), T(90),S(90), EN,  S(90), T(270)],[S(0), C(90), S(90), C(270), S(0), S(0), C(90), S(90), C(270), S(0)],[C(90),S(90), T(180),S(90), C(270), C(90),S(90), T(180),S(90),C(270)],[C(0), S(90), T(0), S(90), C(180), C(0), S(90), T(0), S(90), C(180)],[S(0), C(0), S(90), C(180), S(0), S(0), C(0), S(90), C(180), S(0)],[T(90),S(90), X,   S(90), T(270), T(90),S(90), X,   S(90), T(270)],[S(0), C(90), S(90), C(270), S(0), S(0), C(90), S(90), C(270), S(0)],[C(90),S(90), T(180),S(90), C(270), C(90),S(90), T(180),S(90),C(270)]]
+];
+
+// Thông số kỹ thuật cho từng độ khó (kích thước lưới, thời gian giới hạn)
+const LEVELS = {
+    easy:   { n: 6,  time: 60, maps: EASY_MAPS,   acc: 'var(--ae)', label: 'DỄ' },
+    medium: { n: 8,  time: 60, maps: MEDIUM_MAPS, acc: 'var(--am)', label: 'TRUNG BÌNH' },
+    hard:   { n: 10, time: 60, maps: HARD_MAPS,   acc: 'var(--ah)', label: 'KHÓ' },
+    random: { n: 8,  time: 90, maps: [[]],        acc: '#00ffaa', label: 'NGẪU NHIÊN' }
+};
+
+// ====================== ALGORITHMS ======================
+
+/**
+ * Kiểm tra các cổng mở của ống tại vị trí cụ thể
+ * @param {Object} p - Đối tượng ống (pipe) chứa thông tin loại và góc xoay
+ * @returns {Set} - Tập hợp các hướng cổng mở (0: Bắc, 1: Đông, 2: Nam, 3: Tây)
+ */
+function getPipeOpens(p) {
+    let t = p.type, a = p.angle % 360;
+
+    // Logic xoay cho ống thẳng: Chỉ mở 2 đầu đối diện
+    if (t === STRAIGHT) return (a % 180 === 0) ? new Set([0, 2]) : new Set([1, 3]);
+
+    // Logic xoay cho ống cong (90 độ): Mở 2 đầu kề nhau
+    if (t === CURVE) return new Set([[0, 3], [2, 3], [1, 2], [0, 1]][Math.floor(a / 90) % 4]);
+
+    // Ống ngã 3: Có 1 hướng bị chặn tùy vào góc xoay
+    if (t === TEE) { let missing = [1, 0, 3, 2][Math.floor(a / 90) % 4]; let s = new Set([0, 1, 2, 3]); s.delete(missing); return s; }
+
+    // Ống ngã 4: Luôn mở cả 4 hướng
+    return new Set([0, 1, 2, 3]);
+}
+
+/*Thuật toán BFS (Breadth-First Search) để kiểm tra xem dòng chảy đã thông từ trạm phát (S) tới đích (E) chưa.*/
+function bfsConnected(grid, N, start) {
+    let sx = start[0], sy = start[1];
+    if (!grid[sx] || !grid[sx][sy]) return new Set();
+
+    // Mảng vis lưu lại các ô đã đi qua để tránh chạy vòng quanh vô tận
+    let vis = Array(N).fill(0).map(() => Array(N).fill(false));
+    let q = [[sx, sy]]; vis[sx][sy] = true;
+    let connected = new Set([`${sx},${sy}`]); // Lưu các ống đã thông mạch
+
+    while(q.length > 0) {
+        let [x, y] = q.shift(); let curr = grid[x][y];
+        if (!curr) continue;
+        let opens = getPipeOpens(curr);
+
+        // Quét 4 hướng xung quanh xem có ống nào khớp không
+        for(let d = 0; d < 4; d++) {
+            let nx = x + DX[d], ny = y + DY[d];
+            if (nx >= 0 && nx < N && ny >= 0 && ny < N) {
+                let neigh = grid[nx][ny];
+                if (!neigh) continue;
+
+                // Điều kiện thông mạch:
+                // 1. Ống hiện tại phải mở cổng hướng d
+                // 2. Ống kế tiếp phải mở cổng ở hướng đối diện (d+2)%4
+                if (opens.has(d) && getPipeOpens(neigh).has((d+2)%4) && !vis[nx][ny]) {
+                    vis[nx][ny] = true; q.push([nx, ny]); connected.add(`${nx},${ny}`); // Thêm ống kế tiếp vào hàng đợi
+                }
+            }
+        }
+    }
+    return connected; // Trả về danh sách các ống đã kết nối thành công
+}
+
+// Thuật toán Hill Climbing: Tìm nước đi tốt nhất bằng cách thay đổi góc xoay ống để tăng điểm đánh giá (Heuristic)
+function hillClimbing(grid, N, start, end) {
+    function evalScore() {
+        let s_conn = bfsConnected(grid, N, start);
+        if (s_conn.has(`${end[0]},${end[1]}`)) return 1000000; // Đạt điểm tối đa nếu thông mạch
+        let e_conn = bfsConnected(grid, N, end);
+        let minDist = N * 10;
+
+        // Tính khoảng cách gần nhất giữa luồng S và E để làm mục tiêu cho AI
+        for (let s_val of s_conn) {
+            let [sx, sy] = s_val.split(',').map(Number);
+            for (let e_val of e_conn) {
+                let [ex, ey] = e_val.split(',').map(Number);
+                let d = Math.abs(sx - ex) + Math.abs(sy - ey);
+                if (d < minDist) minDist = d;
+            }
+        }
+        return (N * 10 - minDist) * 1000 + (s_conn.size + e_conn.size) * 10;
+    }
+
+    let currentScore = evalScore();
+    let bestMoves = [], bestScore = -Infinity;
+
+    // Thử xoay từng ống để tìm nước đi có điểm tốt nhất
+    for (let x = 0; x < N; x++) {
+        for (let y = 0; y < N; y++) {
+            let p = grid[x][y];
+            if (!p || [CROSS, START, END].includes(p.type)) continue;
+
+            let origAngle = p.angle;
+            for (let rot of [90, 180, 270]) {
+                p.angle = (origAngle + rot) % 360;
+                let score = evalScore();
+                if (score > bestScore) { bestScore = score; bestMoves = [[x, y, p.angle, score]]; } 
+                else if (score === bestScore) { bestMoves.push([x, y, p.angle, score]); }
+            }
+            p.angle = origAngle;
+        }
+    }
+
+    // Chọn ngẫu nhiên trong các nước đi tốt nhất để tạo sự đột biến
+    if (bestScore > currentScore) return bestMoves[Math.floor(Math.random() * bestMoves.length)];
+    else if (bestScore === currentScore && bestMoves.length > 0) {
+        let s_conn = bfsConnected(grid, N, start), e_conn = bfsConnected(grid, N, end);
+        let fMoves = bestMoves.filter(m => {
+            for(let d=0; d<4; d++) if(s_conn.has(`${m[0]+DX[d]},${m[1]+DY[d]}`) || e_conn.has(`${m[0]+DX[d]},${m[1]+DY[d]}`)) return true;
+            return false;
+        });
+        return fMoves.length > 0 ? fMoves[Math.floor(Math.random() * fMoves.length)] : bestMoves[Math.floor(Math.random() * bestMoves.length)];
+    }
+    else if (bestMoves.length > 0) return bestMoves[Math.floor(Math.random() * bestMoves.length)];
+    return null;
+}
+
+// ====================== CLASS GAME CHÍNH ======================
+class PipeGame {
+    constructor() {
+        this.canvas = document.getElementById('gameCanvas');
+        this.ctx = this.canvas.getContext('2d');
+        this.level = 'easy'; // Mặc định chế độ chơi
+        this.stage = 0;
+        this.score = 1000;
+        this.allDone = false;
+        this.grid = [];
+        this.connected = new Set();
+        this.hintMsg = "";
+        this.isAutoSolving = false; // Trạng thái AI đang tự chạy
+        this.awaitingSave = false;
+        this.showingLeaderboard = false;
+        this.isPlaying = false; 
+        
+        this.canvas.addEventListener('mousedown', (e) => this.handleClick(e));
+        this.timerInterval = setInterval(() => this.tick(), 1000); // Đếm ngược thời gian mỗi giây
+    }
+
+    get cfg() { return LEVELS[this.level]; }
+    get N() { return this.cfg.n; }
+
+    setLevel(lv) {
+        this.level = lv; 
+        this.stage = 0; 
+        this.score = 1000; 
+        this.allDone = false;
+        
+        // Cập nhật giao diện mà KO phụ thuộc vào nút (BẢN FIX LỖI CRASH 100%)
+        let lbl = document.getElementById('ui-mode-label');
+        if (lbl) {
+            lbl.innerText = this.cfg.label;
+            lbl.style.color = this.cfg.acc;
+            lbl.style.textShadow = `0 0 10px ${this.cfg.acc}`;
+        }
+        
+        let N = this.N;
+        this.cs = Math.max(32, Math.min(60, Math.floor((window.innerHeight - 80) / N)));
+        this.canvas.width = N * this.cs + 2;
+        this.canvas.height = N * this.cs + 2;
+        
+        this.loadStage();
+    }
+
+    // Tự tạo map bằng thuật toán Random Walk
+    generateRandomMap() {
+        let N = this.N;
+        this.grid = [];
+        this.startPos = [0, 0];
+        this.endPos = [N - 1, N - 1];
+
+        // 1. Tạo lưới trống
+        for (let x = 0; x < N; x++) this.grid.push(Array(N).fill(null));
+
+        // 2. Đi dạo ngẫu nhiên (Random Walk) để lấy 1 đường đi đảm bảo kết nối
+        let path = [[0,0]];
+        let cx = 0, cy = 0;
+        while(cx < N-1 || cy < N-1) {
+            if (cx === N-1) cy++;
+            else if (cy === N-1) cx++;
+            else Math.random() > 0.5 ? cx++ : cy++;
+            path.push([cx, cy]);
+        }
+
+        // 3. Rải các ống nhiễu ngẫu nhiên
+        for (let x = 0; x < N; x++) {
+            for (let y = 0; y < N; y++) {
+                this.grid[x][y] = { 
+                    type: Math.floor(Math.random() * 4), 
+                    angle: [0, 90, 180, 270][Math.floor(Math.random() * 4)] 
+                };
+            }
+        }
+
+        // 4. Lót các ống chính xác dọc theo đường đi (Path)
+        for(let i=1; i<path.length-1; i++) {
+            let curr = path[i], prev = path[i-1], next = path[i+1];
+            if ((curr[0] === prev[0] && curr[0] === next[0]) || (curr[1] === prev[1] && curr[1] === next[1])) {
+                this.grid[curr[0]][curr[1]].type = (Math.random() > 0.5) ? STRAIGHT : TEE; 
+            } else {
+                this.grid[curr[0]][curr[1]].type = (Math.random() > 0.5) ? CURVE : TEE; 
+            }
+        }
+
+        // 5. Chốt S và E
+        this.grid[0][0] = { type: START, angle: 0 };
+        this.grid[N-1][N-1] = { type: END, angle: 0 };
+
+        // 6. Reset UI
+        this.connected = new Set();
+        this.timeLeft = this.cfg.time;
+        this.won = false; this.gameOver = false; this.hintCell = null;
+        this.hintMsg = "TÍN HIỆU NGẪU NHIÊN. CẨN THẬN!";
+        
+        // Ký hiệu vô cực (∞) cho chế độ ngẫu nhiên
+        document.getElementById('ui-stage').innerText = `∞`; 
+        
+        this.updateUI(); 
+        this.draw();
+    }
+
+// Nhánh xử lý map ngẫu nhiên
+loadStage() {
+        if(this.aiInterval) { clearInterval(this.aiInterval); this.isAutoSolving = false; }
+        hideDialog();
+        
+        // --- CHÈN THÊM ĐOẠN NÀY ĐỂ BẮT CHẾ ĐỘ NGẪU NHIÊN ---
+        if (this.level === 'random') {
+            this.generateRandomMap();
+            return; // Dừng hàm ở đây, không load các map cấu hình sẵn bên dưới nữa
+        }
+        // --------------------------------------------------
+
+        let raw = this.cfg.maps[this.stage % this.cfg.maps.length];
+        let N = this.N;
+        
+        // Random hóa hướng ống ban đầu để người chơi giải
+        for (let attempt = 0; attempt < 50; attempt++) {
+            this.grid = []; this.startPos = [0, 0]; this.endPos = [N - 1, N - 1];
+
+            for (let x = 0; x < N; x++) {
+                let col = [];
+                for (let y = 0; y < N; y++) {
+                    let cell = (x < raw.length && y < raw[x].length) ? raw[x][y] : null;
+                    if (!cell) { col.push(null); continue; }
+                    let p = { type: cell.t, angle: cell.a };
+                    if (![CROSS, START, END].includes(p.type)) p.angle = (p.angle + 90 * Math.floor(Math.random() * 4)) % 360;
+                    if (p.type === START) this.startPos = [x, y];
+                    if (p.type === END) this.endPos = [x, y];
+                    col.push(p);
+                }
+                this.grid.push(col);
+            }
+            if(this.grid[this.startPos[0]][this.startPos[1]].type !== START) this.grid[this.startPos[0]][this.startPos[1]] = {type: START, angle: 0};
+            if(this.grid[this.endPos[0]][this.endPos[1]].type !== END) this.grid[this.endPos[0]][this.endPos[1]] = {type: END, angle: 0};
+            if (!bfsConnected(this.grid, N, this.startPos).has(`${this.endPos[0]},${this.endPos[1]}`)) break;
+        }
+
+        this.connected = new Set();
+        this.timeLeft = this.cfg.time;
+        this.won = false; this.gameOver = false; this.hintCell = null;
+        this.hintMsg = "Hệ thống đã tải map. Chúc may mắn!";
+        this.updateUI(); this.draw();
+    }
+nextStage() {
+        this.stage++;
+        // Bỏ qua kiểm tra giới hạn map nếu đang chơi chế độ Ngẫu Nhiên
+        if (this.level !== 'random' && this.stage >= this.cfg.maps.length) {
+            this.allDone = true; 
+            this.stage = this.cfg.maps.length - 1; 
+            this.showWinDialog();
+        } else { 
+            this.loadStage(); 
+        }
+    }
+
+    deductScore(pts) { this.score = Math.max(0, this.score - pts); }
+
+singleStepAI() {
+        if(this.won || this.gameOver || this.allDone || this.isAutoSolving || !this.isPlaying) return;
+        this.deductScore(30); // Sửa thành trừ 100 điểm
+
+        let result = hillClimbing(this.grid, this.N, this.startPos, this.endPos);
+        if (!result) { this.hintMsg = "AI kẹt đường, bạn tự gỡ nhé!";
+        this.updateUI(); return; }
+
+        let [x, y, newAngle] = result;
+        this.grid[x][y].angle = newAngle;
+        this.hintCell = [x, y];
+        this.connected = bfsConnected(this.grid, this.N, this.startPos);
+        this.hintMsg = `AI vừa vặn ô (${x + 1}, ${y + 1})`;
+        if (this.connected.has(`${this.endPos[0]},${this.endPos[1]}`)) {
+            this.won = true;
+            this.hintMsg = "SYSTEM ONLINE!";
+            this.draw(); setTimeout(() => this.showWinDialog(), 500);
+        } else { this.updateUI(); this.draw();
+        }
+    }
+
+    autoSolve() {
+        if(this.won || this.gameOver || this.allDone || !this.isPlaying) return;
+        
+        // Nếu AI đang chạy mà click lần 2 -> Dừng lại
+        if (this.isAutoSolving) {
+            clearInterval(this.aiInterval);
+            this.isAutoSolving = false;
+            this.hintMsg = "ĐÃ DỪNG AI AUTO";
+            this.updateUI();
+            return;
+        }
+
+        this.isAutoSolving = true; this.hintMsg = "HACKING IN PROGRESS..."; this.updateUI();
+
+        // Interval tự động xoay ống mỗi 100ms
+        this.aiInterval = setInterval(() => {
+            if (this.won || this.gameOver || this.timeLeft <= 0) { clearInterval(this.aiInterval); this.isAutoSolving = false; return; }
+
+            let result = hillClimbing(this.grid, this.N, this.startPos, this.endPos);
+            if(!result) { clearInterval(this.aiInterval); this.isAutoSolving = false; return; }
+
+            this.deductScore(10); // Sửa thành trừ 10 điểm
+            
+            let [x, y, newAngle] = result;
+            this.grid[x][y].angle = newAngle; this.hintCell = [x, y];
+            this.connected = bfsConnected(this.grid, this.N, this.startPos);
+
+            if (this.connected.has(`${this.endPos[0]},${this.endPos[1]}`)) {
+                this.won = true; this.hintMsg = "SYSTEM OVERRIDDEN!";
+                clearInterval(this.aiInterval); this.isAutoSolving = false;
+      
+                this.draw(); setTimeout(() => this.showWinDialog(), 600);
+            } else { this.draw(); this.updateUI(); }
+        }, 100);
+    }
+
+    tick() {
+        if (this.isPlaying && !this.won && !this.gameOver && !this.allDone) {
+            this.timeLeft--;
+            if (this.timeLeft <= 0) {
+                this.timeLeft = 0; this.score = 0; this.gameOver = true; this.showWinDialog();
+            }
+            this.updateUI();
+        }
+    }
+
+// Cập nhật giao diện thanh tiến trình, điểm số, thời gian
+updateUI() {
+        // Tùy chỉnh UI cho chế độ Random
+        if (this.level === 'random') {
+            document.getElementById('ui-stage').innerText = `∞`;
+            let pg = document.getElementById('ui-progress');
+            pg.style.width = `100%`;
+            pg.style.backgroundColor = this.cfg.acc;
+            pg.style.boxShadow = `0 0 10px ${this.cfg.acc}`;
+        } else {
+            document.getElementById('ui-stage').innerText = `${this.stage + 1} / ${this.cfg.maps.length}`;
+            let pg = document.getElementById('ui-progress');
+            pg.style.width = `${Math.max(5, ((this.stage + 1) / this.cfg.maps.length) * 100)}%`;
+            pg.style.backgroundColor = this.cfg.acc;
+            pg.style.boxShadow = `0 0 10px ${this.cfg.acc}`;
+        }
+
+        document.getElementById('score-box').innerText = this.score;
+
+        let m = Math.floor(this.timeLeft / 60), s = this.timeLeft % 60;
+        let tbox = document.getElementById('timer-box');
+        tbox.innerText = `${m}:${s.toString().padStart(2, '0')}`;
+        
+        if (this.timeLeft <= 10) tbox.style.color = LEVELS.hard.acc;
+        else if (this.timeLeft <= 20) tbox.style.color = LEVELS.easy.acc;
+        else tbox.style.color = '#fff';
+
+        document.getElementById('hint-msg').innerText = this.hintMsg;
+    }
+
+// Hiển thị hộp thoại thắng/thua
+showWinDialog() {
+        let ov = document.getElementById('game-overlay');
+        let t = document.getElementById('dialog-title');
+        let s = document.getElementById('dialog-sub');
+        let btn = document.getElementById('dialog-btn');
+        let homeBtn = document.getElementById('home-btn');
+        let inp = document.getElementById('player-name');
+        let lb = document.getElementById('leaderboard-container');
+        
+        inp.style.display = 'none'; lb.style.display = 'none'; homeBtn.style.display = 'none';
+        t.style.color = this.cfg.acc; t.style.textShadow = `0 0 15px ${this.cfg.acc}`;
+        btn.style.background = this.cfg.acc; btn.style.color = "#000"; btn.style.border = "none"; btn.style.fontWeight = "900";
+        this.awaitingSave = false; this.showingLeaderboard = false;
+
+        if (this.allDone) {
+            t.innerText = "NHIỆM VỤ HOÀN TẤT";
+            s.innerText = `Tổng điểm thu thập: ${this.score}`;
+            inp.style.display = 'block'; inp.value = '';
+            btn.innerText = "LƯU DỮ LIỆU"; this.awaitingSave = true;
+        } 
+        else if (this.gameOver) {
+            t.innerText = "SYSTEM FAILURE"; t.style.color = LEVELS.hard.acc; t.style.textShadow = `0 0 15px ${LEVELS.hard.acc}`;
+            s.innerText = "Thời gian đã cạn kiệt.";
+            btn.innerText = "KHỞI ĐỘNG LẠI"; btn.style.background = LEVELS.hard.acc;
+            homeBtn.style.display = 'block';
+        } 
+        else if (this.won) {
+            t.innerText = "MẠCH ĐÃ THÔNG";
+            // Check nếu là random thì đổi text
+            if (this.level === 'random') {
+                s.innerText = `Đang tải mã code ngẫu nhiên tiếp theo...`;
+            } else {
+                s.innerText = `Chuyển sang khu vực ${this.stage+2}/${this.cfg.maps.length}...`;
+            }
+            btn.innerText = "TIẾN HÀNH";
+            homeBtn.style.display = 'block';
+        }
+        
+        ov.style.visibility = 'visible'; ov.classList.add('active'); ov.style.opacity = '1';
+    }
+
+    // Xử lý sự kiện click trên Canvas để xoay ống
+    handleClick(e) {
+        if (this.won || this.gameOver || this.allDone || this.isAutoSolving || !this.isPlaying) return;
+        
+        let rect = this.canvas.getBoundingClientRect();
+        let x = Math.floor((e.clientX - rect.left) / this.cs);
+        let y = Math.floor((e.clientY - rect.top) / this.cs);
+
+        if (x >= 0 && x < this.N && y >= 0 && y < this.N) {
+            if ((x===this.startPos[0] && y===this.startPos[1]) || (x===this.endPos[0] && y===this.endPos[1])) return;
+            
+            let p = this.grid[x][y];
+            if (p && ![CROSS, START, END].includes(p.type)) {
+                p.angle = (p.angle + 90) % 360;
+                this.deductScore(10); 
+                this.hintCell = null; this.hintMsg = "Đang kiểm tra tín hiệu...";
+                this.connected = bfsConnected(this.grid, this.N, this.startPos);
+                
+                if (this.connected.has(`${this.endPos[0]},${this.endPos[1]}`)) {
+                    this.won = true; this.hintMsg = "TÍN HIỆU ĐÃ KẾT NỐI!";
+                    this.updateUI(); this.draw();
+                    setTimeout(() => this.showWinDialog(), 400);
+                    return;
+                }
+                this.updateUI(); this.draw();
+            }
+        }
+    }
+
+    // Hàm vẽ giao diện lên Canvas
+    draw() {
+        let ctx = this.ctx; ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+        this.connected = bfsConnected(this.grid, this.N, this.startPos);
+
+        for (let x = 0; x < this.N; x++) {
+            for (let y = 0; y < this.N; y++) {
+                let rx = x * this.cs + 1, ry = y * this.cs + 1, s = this.cs - 2;
+
+                ctx.fillStyle = COLORS.CB; ctx.strokeStyle = COLORS.CBo; ctx.lineWidth = 1;
+                if (this.hintCell && this.hintCell[0] === x && this.hintCell[1] === y) { 
+                    ctx.strokeStyle = 'rgba(255, 180, 0, 0.8)'; ctx.lineWidth = 2; 
+                }
+                ctx.beginPath(); 
+                // Fix tương thích cho trình duyệt không hỗ trợ roundRect
+                if(ctx.roundRect) ctx.roundRect(rx, ry, s, s, 6); else ctx.rect(rx, ry, s, s);
+                ctx.fill(); ctx.stroke();
+
+                let p = this.grid[x][y];
+                if (p) {
+                    let cx = rx + s/2, cy = ry + s/2, isConn = this.connected.has(`${x},${y}`);
+                    
+// --- BẮT ĐẦU ĐOẠN CODE CYBERPUNK S & E CẦN THAY THẾ ---
+                    if (x === this.startPos[0] && y === this.startPos[1]) {
+                        // TRẠM PHÁT (SOURCE NODE) - Màu Cyan
+                        let t = Date.now() / 200; // Bộ đếm nhịp thở
+                        
+                        ctx.shadowBlur = 15; 
+                        ctx.shadowColor = '#00f3ff';
+                        
+                        // Vẽ viền công nghệ nét đứt
+                        ctx.strokeStyle = 'rgba(0, 243, 255, 0.8)';
+                        ctx.lineWidth = 2;
+                        ctx.setLineDash([8, 4]); // Đường đứt đoạn
+                        ctx.beginPath();
+                        if(ctx.roundRect) ctx.roundRect(rx+4, ry+4, s-8, s-8, 8); else ctx.rect(rx+4, ry+4, s-8, s-8);
+                        ctx.stroke();
+                        ctx.setLineDash([]); // Reset nét đứt
+
+                        // Nền kính mờ bên trong
+                        ctx.fillStyle = 'rgba(0, 243, 255, 0.15)';
+                        ctx.fill();
+
+                        // Chữ hiển thị
+                        ctx.shadowBlur = 10;
+                        ctx.fillStyle = '#fff'; 
+                        ctx.font = "900 13px 'Orbitron', sans-serif"; 
+                        ctx.textAlign="center"; ctx.textBaseline="middle"; 
+                        ctx.fillText("Đầu", cx, cy - 4);
+                        
+                        ctx.fillStyle = '#00f3ff'; 
+                        ctx.font = "bold 8px sans-serif"; 
+                        ctx.fillText("UPLINK", cx, cy + 10);
+                        ctx.shadowBlur = 0;
+                    } 
+                    else if (x === this.endPos[0] && y === this.endPos[1]) {
+                        // TRẠM ĐÍCH (DESTINATION NODE) - Màu Đỏ/Hồng Neon
+                        let color = isConn ? '#ff0055' : '#4a0018'; // Sáng bừng khi nối thành công
+                        
+                        ctx.shadowBlur = isConn ? 20 : 5; 
+                        ctx.shadowColor = color;
+                        
+                        // Vẽ 4 góc khung ngắm (Radar Crosshairs)
+                        ctx.strokeStyle = color;
+                        ctx.lineWidth = 3;
+                        let len = Math.floor(s/4), pad = 4;
+                        ctx.beginPath();
+                        // Góc trên trái
+                        ctx.moveTo(rx+pad+len, ry+pad); ctx.lineTo(rx+pad, ry+pad); ctx.lineTo(rx+pad, ry+pad+len);
+                        // Góc trên phải
+                        ctx.moveTo(rx+s-pad-len, ry+pad); ctx.lineTo(rx+s-pad, ry+pad); ctx.lineTo(rx+s-pad, ry+pad+len);
+                        // Góc dưới trái
+                        ctx.moveTo(rx+pad+len, ry+s-pad); ctx.lineTo(rx+pad, ry+s-pad); ctx.lineTo(rx+pad, ry+s-pad-len);
+                        // Góc dưới phải
+                        ctx.moveTo(rx+s-pad-len, ry+s-pad); ctx.lineTo(rx+s-pad, ry+s-pad); ctx.lineTo(rx+s-pad, ry+s-pad-len);
+                        ctx.stroke();
+
+                        // Lõi trung tâm
+                        ctx.fillStyle = isConn ? 'rgba(255, 0, 85, 0.2)' : 'transparent';
+                        if(ctx.roundRect) ctx.roundRect(rx+6, ry+6, s-12, s-12, 4); else ctx.rect(rx+6, ry+6, s-12, s-12);
+                        ctx.fill();
+
+                        // Chữ hiển thị
+                        ctx.shadowBlur = isConn ? 15 : 0;
+                        ctx.fillStyle = isConn ? '#fff' : '#666'; 
+                        ctx.font = "900 13px 'Orbitron', sans-serif"; 
+                        ctx.textAlign="center"; ctx.textBaseline="middle"; 
+                        ctx.fillText("Đích", cx, cy - 4);
+
+                        ctx.fillStyle = color; 
+                        ctx.font = "bold 8px sans-serif"; 
+                        ctx.fillText("TARGET", cx, cy + 10);
+                        ctx.shadowBlur = 0;
+                    } 
+                    else { 
+                        this.drawPipe(p, rx, ry, s, isConn); 
+                    }
+                    // --- KẾT THÚC ĐOẠN CODE CYBERPUNK ---
+                }
+            }
+        }
+    }
+
+    // Vẽ từng loại ống cụ thể
+    drawPipe(p, rx, ry, s, connected) {
+        if (!p || p.type === START || p.type === END) return;
+        let ctx = this.ctx, cx = rx + s/2, cy = ry + s/2;
+        let lw = Math.max(6, Math.floor(s / 3.5)), pad = lw / 2; 
+        
+        ctx.strokeStyle = connected ? ON_C[p.type] : OFF_C[p.type];
+        ctx.fillStyle = ctx.strokeStyle; ctx.lineWidth = lw; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+        ctx.shadowBlur = connected ? 15 : 0; ctx.shadowColor = ctx.strokeStyle;
+
+        ctx.beginPath();
+        if (p.type === STRAIGHT) {
+            if (p.angle % 180 === 0) { ctx.moveTo(rx+pad, cy); ctx.lineTo(rx+s-pad, cy); }
+            else { ctx.moveTo(cx, ry+pad); ctx.lineTo(cx, ry+s-pad); }
+        } else if (p.type === CURVE) {
+            let a = Math.floor(p.angle / 90) % 4, r = s/2;
+            let coords = [[rx, ry, 0, Math.PI/2], [rx+s, ry, Math.PI/2, Math.PI], [rx+s, ry+s, Math.PI, Math.PI*1.5], [rx, ry+s, Math.PI*1.5, Math.PI*2]];
+            ctx.arc(coords[a][0], coords[a][1], r, coords[a][2], coords[a][3]);
+        } else if (p.type === TEE) {
+            let opens = getPipeOpens(p);
+            if(opens.has(0)) { ctx.moveTo(cx, cy); ctx.lineTo(rx+pad, cy); }
+            if(opens.has(2)) { ctx.moveTo(cx, cy); ctx.lineTo(rx+s-pad, cy); }
+            if(opens.has(1)) { ctx.moveTo(cx, cy); ctx.lineTo(cx, ry+s-pad); }
+            if(opens.has(3)) { ctx.moveTo(cx, cy); ctx.lineTo(cx, ry+pad); }
+            ctx.stroke(); ctx.beginPath(); ctx.arc(cx, cy, lw/2, 0, Math.PI*2); ctx.fill();
+        } else if (p.type === CROSS) {
+            ctx.moveTo(rx+pad, cy); ctx.lineTo(rx+s-pad, cy); ctx.moveTo(cx, ry+pad); ctx.lineTo(cx, ry+s-pad);
+            ctx.stroke(); ctx.beginPath(); ctx.arc(cx, cy, lw/2, 0, Math.PI*2); ctx.fill();
+        }
+        ctx.stroke(); ctx.shadowBlur = 0; 
+    }
+}
+
+// BẢNG XẾP HẠNG & LƯU TRỮ
+function saveScore(name, score, level) {
+    let scores = JSON.parse(localStorage.getItem('pipeGameScores')) || [];
+    scores.push({ name, score, level, date: new Date().toLocaleDateString() });
+    scores.sort((a, b) => b.score - a.score);
+    localStorage.setItem('pipeGameScores', JSON.stringify(scores));
+}
+
+function showLeaderboardUI() {
+    let scores = JSON.parse(localStorage.getItem('pipeGameScores')) || [];
+    let filtered = scores.filter(s => s.level === game.level).slice(0, 5);
+
+    let html = '<table class="leaderboard-table"><tr><th>DATA HACKER (TOP 5)</th><th style="text-align:right;">ĐIỂM</th></tr>';
+    if(filtered.length === 0) html += '<tr><td colspan="2" style="text-align:center; padding: 15px;">NO DATA FOUND</td></tr>';
+    
+    filtered.forEach((s, idx) => {
+        let prefix = (idx === 0) ? '👑 ' : `${idx+1}. `;
+        html += `<tr><td>${prefix}${s.name}</td><td style="text-align:right; color:var(--aai); font-weight:900;">${s.score}</td></tr>`;
+    });
+    html += '</table>';
+
+    document.getElementById('dialog-title').innerText = "LEADERBOARD";
+    document.getElementById('dialog-sub').innerText = `Khu vực: ${LEVELS[game.level].label}`;
+    document.getElementById('player-name').style.display = 'none';
+    
+    let lb = document.getElementById('leaderboard-container');
+    lb.style.display = 'block'; lb.innerHTML = html;
+
+    document.getElementById('dialog-btn').innerText = "CHƠI LẠI";
+    document.getElementById('home-btn').style.display = 'block';
+    game.showingLeaderboard = true;
+}
+
+function handleDialogClick() {
+    if (game.awaitingSave) {
+        let name = document.getElementById('player-name').value.trim();
+        if(!name) name = "GUEST_" + Math.floor(Math.random()*1000);
+        saveScore(name, game.score, game.level);
+        game.awaitingSave = false;
+        showLeaderboardUI();
+        return;
+    }
+    
+    if (game.showingLeaderboard) {
+        game.showingLeaderboard = false;
+        game.setLevel(game.level);
+        return;
+    }
+
+    if (game.allDone) { game.setLevel(game.level); }
+    else if (game.won) { game.nextStage(); }
+    else if (game.gameOver) { game.loadStage(); }
+}
+
+function hideDialog() {
+    let ov = document.getElementById('game-overlay');
+    ov.classList.remove('active'); ov.style.opacity = '0';
+    setTimeout(() => { ov.style.visibility = 'hidden'; }, 300);
+}
+
+// KHỞI TẠO GAME
+const game = new PipeGame();
+</script>
+</body>
+</html>
+Đang hiển thị 5824447713811134342.
